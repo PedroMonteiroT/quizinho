@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>questoes prob</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  main {
+    background: lightgray;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 800px;
+  }
+  main button {
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #007BFF;
+    color: white;
+    transition: background-color 0.3s;
+    display: inline-block;
+    min-width: 100px;
+  }
+  button#n1, button#n2, button#n3, button#n4 {
+    display: none;
+  }
+  button:hover {
+    background-color: #0056b3;
+  }
+  .correta { background-color: green !important; }
+  .errada { background-color: red !important; }
+  #placar {
+    margin-top: 20px;
+    font-weight: bold;
+    font-size: 18px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="pergunta">big questões de probabilidade p saber se vc ta braba msm aí</h1>
+  <button id="n1">Questão 1</button>
+  <button id="n2">Questão 2</button>
+  <button id="n3">Questão 3</button>
+  <button id="n4">Questão 4</button> 
+  <br>
+  <button id="iniciar" class="iniciar">Iniciar</button>
+  <div id="placar"></div>
+</main>
+
+<script>
+const pergunta = document.getElementById('pergunta');
+const botoes = [document.getElementById('n1'),
+                document.getElementById('n2'),
+                document.getElementById('n3'),
+                document.getElementById('n4')];
+const iniciar = document.getElementById('iniciar');
+const placarDiv = document.getElementById('placar');
+
+const questoes = [
+  {
+    pergunta: "Se Pedro e Alanis nasceram no século XXI, qual a probabilidade da soma das idades deles ser 30?",
+    opcoes: ["19 / 25²", "16 / 25²", "9 / 25", "9 / 25²"],
+    correta: 0
+  },
+  {
+    pergunta: "Se em uma caixa eu tenho 9 bolas vermelhas, 5 verdes e 3 azuis, qual a probabilidade de eu tirar as 3 bolas azuis sem tirar nenhuma outra?",
+    opcoes: ["1/680", "3/680", "1/340", "17/680 "],
+    correta: 0
+  },
+  {
+    pergunta: "Se em um grupo de 5 pessoas, 4 são gays, qual a probabilidade de formar um grupo de 3 pessoas que tenha o hétero entre elas para os gays não sapecarem?",
+    opcoes: ["3 / 5 ", "1 / 5", "2 / 5", "9 / 10"],
+    correta: 0
+  },
+  {
+    pergunta: "Sabendo que a probabilidade de um casal ter filhos é de 90% por relação sexual. Qual a probabilidade de após 2 relações sexuais, Pedro Lopes e João Pedro terem pelo menos um filho?",
+    opcoes: ["0%", "99%", "90%", "80%"],
+    correta: 0
+  }
+];
+
+let indiceQuestao = 0;
+let pontuacao = 0;
+let respondeu = false;
+
+// Função para embaralhar um array (Fisher-Yates shuffle)
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function mostrarQuestao() {
+  respondeu = false;
+  const q = questoes[indiceQuestao];
+
+  pergunta.textContent = q.pergunta;
+
+  // cria array de objetos {texto, correta}
+  let alternativas = q.opcoes.map((op, i) => ({
+    texto: op,
+    correta: i === q.correta
+  }));
+
+  // embaralha
+  alternativas = shuffleArray(alternativas);
+
+  // mostra nos botões
+  botoes.forEach((btn, i) => {
+    const alt = alternativas[i];
+    btn.textContent = alt.texto;
+    btn.className = "";
+    btn.style.display = "inline-block";
+    btn.onclick = () => {
+      if (respondeu) return;
+      respondeu = true;
+      if (alt.correta) {
+        btn.classList.add("correta");
+        pontuacao++;
+      } else {
+        btn.classList.add("errada");
+      }
+      // marcar todas as alternativas certas/erradas
+      botoes.forEach(b => {
+        if (b !== btn) {
+          const correta = alternativas.find(a => a.texto === b.textContent && a.correta);
+          if (correta) {
+            b.classList.add("correta");
+          } else {
+            b.classList.add("errada");
+          }
+        }
+      });
+    };
+  });
+}
+
+iniciar.addEventListener('click', function() {
+  if (indiceQuestao < questoes.length) {
+    mostrarQuestao();
+    iniciar.textContent = "Próxima";
+    indiceQuestao++;
+  } else {
+    if(pontuacao == 0){
+        pergunta.textContent = "vamos terminar. Adeus";
+    }
+    if(pontuacao == 1){
+        pergunta.textContent = "Humm sei la eein";
+    }
+    if(pontuacao == 2){
+        pergunta.textContent = "Tem q estudar mais ein";
+    }
+    if(pontuacao == 3){
+        pergunta.textContent = "inteligentissima mas deu moleeeeeeeee";
+    }
+    if(pontuacao == 4){
+        pergunta.textContent = "TU É PICAAAAAAAAAAAAAA GOSTOSAAAAAAAA TESUDA PEITUDA MARAVILHOSA ME COMEEEEEEEEEEEEEEEEEEEEEEEEEE🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉";
+    }
+
+    botoes.forEach(b => b.style.display = "none");
+    iniciar.style.display = "none";
+    placarDiv.style.display = "block";
+    placarDiv.textContent = `Você acertou ${pontuacao} de ${questoes.length}`;
+  }
+});
+</script>
+</body>
+</html>
